@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Генератор Идей</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.card {
+    width: 450px;
+    background: white;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.result {
+    min-height: 140px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #f7f7f7;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #4f46e5;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4338ca;
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.loading {
+    text-align: center;
+    color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1 class="title">AI Генератор Идей</h1>
+
+    <div class="result" id="result">
+        Нажмите кнопку «Сгенерировать»
+    </div>
+
+    <button id="generateBtn">
+        Сгенерировать
+    </button>
+</div>
+
+<script>
+
+// ======================
+// НАСТРОЙКА API
+// ======================
+//
+// Если API есть:
+// const API_URL = "https://your-api.com/generate";
+//
+// Если API нет:
+const API_URL = "";
+
+
+// Локальные ответы на случай отсутствия AI
+const fallbackIdeas = [
+    "Создайте сервис для автоматического написания постов для социальных сетей.",
+    "Разработайте AI-помощника для подготовки к собеседованиям.",
+    "Создайте платформу поиска единомышленников по интересам.",
+    "Разработайте систему анализа конкурентов с использованием ИИ.",
+    "Создайте AI-помощника для изучения иностранных языков.",
+    "Разработайте сервис генерации бизнес-планов для стартапов.",
+    "Создайте платформу для автоматического создания презентаций.",
+    "Разработайте AI-консультанта для интернет-магазинов."
+];
+
+const button = document.getElementById("generateBtn");
+const result = document.getElementById("result");
+
+button.addEventListener("click", async () => {
+
+    result.innerHTML =
+        '<div class="loading">Генерация...</div>';
+
+    button.disabled = true;
+
+    try {
+
+        // Если API указан
+        if (API_URL && API_URL.trim() !== "") {
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    prompt: "Придумай интересную идею для стартапа"
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Ошибка сервера");
+            }
+
+            const data = await response.json();
+
+            result.textContent =
+                data.result ||
+                data.text ||
+                data.message ||
+                "Ответ получен";
+
+        } else {
+
+            // Имитация работы AI
+            await new Promise(resolve =>
+                setTimeout(resolve, 1000)
+            );
+
+            const randomIdea =
+                fallbackIdeas[
+                    Math.floor(
+                        Math.random() * fallbackIdeas.length
+                    )
+                ];
+
+            result.textContent = randomIdea;
+        }
+
+    } catch (error) {
+
+        // Если API недоступен
+        const randomIdea =
+            fallbackIdeas[
+                Math.floor(
+                    Math.random() * fallbackIdeas.length
+                )
+            ];
+
+        result.textContent =
+            "Ошибка подключения к AI.\n\n" +
+            "Локальный вариант:\n\n" +
+            randomIdea;
+
+        console.error(error);
+
+    } finally {
+        button.disabled = false;
+    }
+
+});
+
+</script>
+
+</body>
+</html>
